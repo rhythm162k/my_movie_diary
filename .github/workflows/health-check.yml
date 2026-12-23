@@ -1,0 +1,14 @@
+name: Database Health Check
+
+on:
+  schedule:
+    # Every 5 days at 00:00 UTC
+    - cron: "0 0 */5 * *"
+  workflow_dispatch:
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping backend health endpoint
+        run: curl --fail --silent --show-error --max-time 120 https://my-movie-diary-api.onrender.com/api/health

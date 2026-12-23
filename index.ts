@@ -72,6 +72,17 @@ app.use(express.json());
 app.use(express.static("public"));
 app.use("/api", generalLimiter);
 
+// Keeps the Supabase database awake; hit by a scheduled health check
+app.get("/api/health", async (req: Request, res: Response): Promise<void> => {
+  try {
+    await db.query("SELECT 1");
+    res.status(200).json({ status: "ok" });
+  } catch (error) {
+    console.error("Health check failed:", error);
+    res.status(503).json({ status: "error" });
+  }
+});
+
 const PgSession = connectPgSimple(session);
 
 app.use(
